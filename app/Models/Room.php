@@ -13,6 +13,7 @@ class Room extends Model
     use HasFactory;
 
     protected $fillable = [
+        // Data kamar dari fitur-kamar
         'room_type_id',
         'room_number',
         'floor',
@@ -21,6 +22,12 @@ class Room extends Model
         'status',
         'photo',
         'description',
+
+        // Atribut yang sudah tersedia di main
+        'name',
+        'type',
+        'capacity',
+        'facilities',
     ];
 
     protected function casts(): array
@@ -28,6 +35,7 @@ class Room extends Model
         return [
             'floor' => 'integer',
             'price' => 'integer',
+            'capacity' => 'integer',
         ];
     }
 
@@ -38,7 +46,8 @@ class Room extends Model
 
     public function tenants(): HasMany
     {
-        return $this->hasMany(Tenant::class)->orderByDesc('check_in_date');
+        return $this->hasMany(Tenant::class)
+            ->orderByDesc('check_in_date');
     }
 
     public function activeTenant(): HasOne
@@ -63,14 +72,11 @@ class Room extends Model
         return $this->hasMany(Complaint::class);
     }
 
-    public function getFormattedPriceAttribute(): string
-    {
-        return 'Rp '.number_format($this->price, 0, ',', '.');
-    }
-
     public function syncOccupancyStatus(): void
     {
-        if ($this->status === 'perbaikan') {
+        $this->refresh();
+
+        if (in_array($this->status, ['perbaikan', 'perawatan'], true)) {
             return;
         }
 
@@ -79,7 +85,40 @@ class Room extends Model
             ->exists();
 
         $this->update([
-            'status' => $hasActiveTenant ? 'terisi' : 'tersedia'
+            'status' => $hasActiveTenant ? 'terisi' : 'tersedia',
         ]);
+    }
+
+    public function getFormattedPriceAttribute(): string
+    {
+        return 'Rp '.number_format(
+            (float) $this->price,
+            0,
+            ',',
+            '.'
+        );
+    }
+
+    public function facilityList(): array
+    {
+        $value = $this->facilities ?? '';
+
+        if (is_array($value)) {
+            return array_values(array_filter(
+                array_map('trim', $value)
+            ));
+        }
+
+        $value = trim((string) $value);
+        $decoded = json_decode($value, true);
+
+        return is_array($decoded)
+            ? $decoded
+            : array_values(array_filter(
+                array_map(
+                    'trim',
+                    preg_split('/[,;\r\n]+/', $value)
+                )
+            ));
     }
 }
