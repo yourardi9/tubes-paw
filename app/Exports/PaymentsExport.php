@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Exports;
 use App\Models\Payment;
 use Illuminate\Contracts\View\View;
@@ -7,7 +6,6 @@ use Maatwebsite\Excel\Concerns\FromView;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-
 class PaymentsExport implements FromView, ShouldAutoSize, WithStyles
 {
     public function styles(Worksheet $sheet): array
@@ -16,7 +14,7 @@ class PaymentsExport implements FromView, ShouldAutoSize, WithStyles
             1 => ['font' => ['bold' => true]],
         ];
     }
-    
+
     public function view(): View
     {
         return view('admin.payments.export_excel', [
@@ -24,4 +22,3 @@ class PaymentsExport implements FromView, ShouldAutoSize, WithStyles
         ]);
     }
 }
-

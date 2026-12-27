@@ -27,18 +27,24 @@
                 </li>
 
                 @if($user && $user->isAdmin())
+                    @if(class_exists(\App\Http\Controllers\Admin\DashboardController::class) && Route::has('admin.dashboard'))
                     <li class="nav-item">
                         <a href="{{ route('admin.dashboard') }}" class="nav-link {{ $currentRouteName === 'admin.dashboard' ? 'active fw-semibold' : '' }}">
                             <i class="bi bi-speedometer2 me-1"></i> Dashboard
                         </a>
                     </li>
+                    @endif
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle {{ str_starts_with($currentRouteName, 'admin.room') || str_starts_with($currentRouteName, 'admin.tenants') ? 'active fw-semibold' : '' }}" href="#" role="button" data-bs-toggle="dropdown">
                             <i class="bi bi-building me-1"></i> Kamar &amp; Penghuni
                         </a>
                         <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ route('admin.room-types.index') }}">Tipe Kamar</a></li>
-                            <li><a class="dropdown-item" href="{{ route('admin.rooms.index') }}">Data Kamar &amp; Riwayat</a></li>
+                            @if(Route::has('admin.room-types.index'))
+                                <li><a class="dropdown-item" href="{{ route('admin.room-types.index') }}">Tipe Kamar</a></li>
+                            @endif
+                            @if(Route::has('admin.rooms.index'))
+                                <li><a class="dropdown-item" href="{{ route('admin.rooms.index') }}">Data Kamar &amp; Riwayat</a></li>
+                            @endif
                             <li><a class="dropdown-item" href="{{ route('admin.tenants.index') }}">Data Penghuni</a></li>
                         </ul>
                     </li>
@@ -47,37 +53,49 @@
                             <i class="bi bi-calendar-check me-1"></i> Booking
                         </a>
                     </li>
+                    @if(Route::has('admin.payments.index'))
                     <li class="nav-item">
                         <a href="{{ route('admin.payments.index') }}" class="nav-link {{ str_starts_with($currentRouteName, 'admin.payments') ? 'active fw-semibold' : '' }}">
                             <i class="bi bi-cash-coin me-1"></i> Pembayaran
                         </a>
                     </li>
+                    @endif
+                    @if(Route::has('admin.complaints.index'))
                     <li class="nav-item">
                         <a href="{{ route('admin.complaints.index') }}" class="nav-link {{ str_starts_with($currentRouteName, 'admin.complaints') ? 'active fw-semibold' : '' }}">
                             <i class="bi bi-tools me-1"></i> Keluhan
                         </a>
                     </li>
+                    @endif
+                    @if(Route::has('admin.announcements.index'))
                     <li class="nav-item">
                         <a href="{{ route('admin.announcements.index') }}" class="nav-link {{ str_starts_with($currentRouteName, 'admin.announcements') ? 'active fw-semibold' : '' }}">
                             <i class="bi bi-megaphone me-1"></i> Pengumuman
                         </a>
                     </li>
+                    @endif
                 @elseif($user && $user->isTenant())
+                    @if(Route::has('tenant.dashboard'))
                     <li class="nav-item">
                         <a href="{{ route('tenant.dashboard') }}" class="nav-link {{ $currentRouteName === 'tenant.dashboard' ? 'active fw-semibold' : '' }}">
                             <i class="bi bi-house-heart me-1"></i> Portal Penghuni
                         </a>
                     </li>
+                    @endif
+                    @if(Route::has('tenant.payments'))
                     <li class="nav-item">
                         <a href="{{ route('tenant.payments') }}" class="nav-link {{ $currentRouteName === 'tenant.payments' ? 'active fw-semibold' : '' }}">
                             <i class="bi bi-receipt me-1"></i> Tagihan &amp; Bayar
                         </a>
                     </li>
+                    @endif
+                    @if(Route::has('tenant.complaints'))
                     <li class="nav-item">
                         <a href="{{ route('tenant.complaints') }}" class="nav-link {{ $currentRouteName === 'tenant.complaints' ? 'active fw-semibold' : '' }}">
                             <i class="bi bi-wrench-adjustable me-1"></i> Keluhan Kamar
                         </a>
                     </li>
+                    @endif
                 @endif
             </ul>
 

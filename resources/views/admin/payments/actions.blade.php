@@ -8,6 +8,6 @@
         @method('DELETE')
         <button type="submit" class="btn btn-outline-danger btn-sm" title="Hapus">
             <i class="bi bi-trash"></i>
-        /Users/apple/Documents/Kuliah/Sem3/PAW/Tubes/bagian-tagihan-laporan/resources/views/admin/payments/index.blade.php</button>
+        </button>
     </form>
 </div>

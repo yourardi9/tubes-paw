@@ -31,21 +31,21 @@
                             </div>
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
-                                    <label for="billing_month" class="form-label">Periode Bulan *</label>
+                                     <label for="billing_month" class="form-label">Periode Bulan *</label>
                                     <input type="month" name="billing_month" id="billing_month" class="form-control" value="{{ old('billing_month', date('Y-m')) }}" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="due_date" class="form-label">Jatuh Tempo *</label>
+                                     <label for="due_date" class="form-label">Jatuh Tempo *</label>
                                     <input type="date" name="due_date" id="due_date" class="form-control" value="{{ old('due_date', date('Y-m-10')) }}" required>
                                 </div>
                             </div>
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
-                                    <label for="amount" class="form-label">Nominal (Rp) *</label>
+                                     <label for="amount" class="form-label">Nominal (Rp) *</label>
                                     <input type="number" name="amount" id="amount" class="form-control" value="{{ old('amount') }}" min="50000" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="status" class="form-label">Status Awal *</label>
+                                     <label for="status" class="form-label">Status Awal *</label>
                                     <select name="status" id="status" class="form-select" required>
                                         <option value="belum_bayar" @selected(old('status') === 'belum_bayar')>Belum Bayar</option>
                                         <option value="lunas" @selected(old('status') === 'lunas')>Sudah Lunas</option>
@@ -53,6 +53,7 @@
                                 </div>
                             </div>
                             <div class="row g-3 mb-3">
+
                                 <div class="col-md-6">
                                     <label for="payment_method" class="form-label">Metode Bayar (jika lunas)</label>
                                     <input type="text" name="payment_method" id="payment_method" class="form-control" value="{{ old('payment_method') }}" placeholder="Transfer BCA / QRIS / Tunai">

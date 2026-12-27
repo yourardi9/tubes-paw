@@ -1,17 +1,18 @@
 <?php
-
 namespace App\Models;
-
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-
 class Payment extends Model
 {
     use HasFactory;
-
+    /**
+      * @var list<string>
+      */
     protected $fillable = [
+        'invoice_number',
+        'tenant_id',
         'room_id',
         'billing_month',
         'amount',

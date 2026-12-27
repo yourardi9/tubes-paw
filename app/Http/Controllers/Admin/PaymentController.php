@@ -1,7 +1,6 @@
 <?php
- namespace App\Http\Controllers\Admin;
-
- use App\Exports\PaymentsExport;
+namespace App\Http\Controllers\Admin;
+use App\Exports\PaymentsExport;
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
 use App\Models\Tenant;
@@ -17,10 +16,8 @@ use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use RealRashid\SweetAlert\Facades\Alert;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
-
 class PaymentController extends Controller
 {
-
     public function index(): View
     {
         $summary = [
@@ -111,7 +108,9 @@ class PaymentController extends Controller
         Alert::success('Berhasil', 'Tagihan sewa berhasil dibuat.');
         return redirect()->route('admin.payments.index');
     }
-
+    /**
+      * Generate monthly invoices for all active tenants in a given billing month.
+      */
     public function generateMonthly(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -218,25 +217,25 @@ class PaymentController extends Controller
         return redirect()->route('admin.payments.show', $payment);
     }
 
-
     public function destroy(Payment $payment): RedirectResponse
     {
-         if ($payment->status === 'lunas') {
-             Alert::warning('Tidak Dapat Dihapus', 'Tagihan lunas disimpan sebagai riwayat pemasukan.');
-             return back();
-         }
-         if ($payment->proof_image) {
-             Storage::disk('public')->delete($payment->proof_image);
-         }
-         $payment->delete();
-         Alert::success('Berhasil', 'Data pembayaran berhasil dihapus.');
-         return redirect()->route('admin.payments.index');
+        if ($payment->status === 'lunas') {
+            Alert::warning('Tidak Dapat Dihapus', 'Tagihan lunas disimpan sebagai riwayat pemasukan.');
+            return back();
+        }
+        if ($payment->proof_image) {
+            Storage::disk('public')->delete($payment->proof_image);
+        }
+        $payment->delete();
+        Alert::success('Berhasil', 'Data pembayaran berhasil dihapus.');
+        return redirect()->route('admin.payments.index');
     }
 
     public function exportExcel(): BinaryFileResponse
     {
         return Excel::download(new PaymentsExport, 'laporan-pembayaran-kos.xlsx');
     }
+
     public function exportPdf(): Response
     {
         $payments = Payment::with(['tenant', 'room'])->orderByDesc('billing_month')->get();
