@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+fitur-portal
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+main
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Complaint extends Model
 {
+fitur-portal
     use HasFactory;
 
     protected $fillable = [
@@ -35,7 +38,7 @@ class Complaint extends Model
     {
         return $this->belongsTo(Room::class);
     }
-
+main
     public function tenant(): BelongsTo
     {
         return $this->belongsTo(Tenant::class);
@@ -43,9 +46,12 @@ class Complaint extends Model
 
     public function reporter(): BelongsTo
     {
+fitur-portal
         return $this->belongsTo(
             User::class,
             'reported_by_user_id'
         );
+        return $this->belongsTo(User::class, 'reported_by_user_id');
+main
     }
 }

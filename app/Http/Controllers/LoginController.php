@@ -42,7 +42,7 @@ class LoginController extends Controller
                 return redirect()->intended(route('admin.dashboard'));
             }
 
-            return redirect()->intended(route('tenant.dashboard'));
+            return redirect()->intended(route(\Illuminate\Support\Facades\Route::has('tenant.dashboard') ? 'tenant.dashboard' : 'public.home'));
         }
 
         return back()->withErrors([
