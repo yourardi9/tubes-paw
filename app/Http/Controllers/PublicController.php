@@ -14,9 +14,6 @@ use RealRashid\SweetAlert\Facades\Alert;
 
 class PublicController extends Controller
 {
-    /**
-     * Display the public landing page and room catalog.
-     */
     public function index(Request $request): View
     {
         $query = Room::with('roomType')->orderBy('floor')->orderBy('room_number');
