@@ -62,7 +62,7 @@
     {{-- Statistik Dashboard --}}
     <div class="row g-3 mb-4">
 
-        <div class="col-sm-6 col-lg-3">
+        {{-- <div class="col-sm-6 col-lg-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center mb-2">
@@ -83,7 +83,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <div class="col-sm-6 col-lg-3">
             <div class="card border-0 shadow-sm rounded-4 h-100">

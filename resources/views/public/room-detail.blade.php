@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -10,7 +9,7 @@
     <div class="row g-4">
         <div class="col-lg-7">
             <div class="card shadow-sm border-0">
-                
+
 
                 <div class="card-body p-4">
                     <h2 class="fw-bold">Kamar {{ $room->room_number }}</h2>
