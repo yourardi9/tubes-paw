@@ -105,7 +105,7 @@ class DashboardController extends Controller
             ->get();
 
         return view('admin.dashboard', [
-            'pageTitle' => 'Dashboard Admin - Kos Harmoni',
+            'pageTitle' => 'Dashboard Admin - Kos Singgahpai',
 
             'stats' => [
                 'total_rooms' => $totalRooms,

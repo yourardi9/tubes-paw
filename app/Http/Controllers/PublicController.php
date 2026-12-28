@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Announcement;
 use App\Models\Booking;
 use App\Models\Room;
-use App\Support\KtpFiles;
+use App\Models\RoomType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use RealRashid\SweetAlert\Facades\Alert;
 
 class PublicController extends Controller
 {
@@ -18,41 +19,32 @@ class PublicController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = Room::orderBy('room_number');
+        $query = Room::with('roomType')->orderBy('floor')->orderBy('room_number');
 
         if ($request->filled('type')) {
-            $query->where('type', $request->string('type')->toString());
+            $query->where('room_type_id', $request->integer('type'));
         }
 
-        if (
-            $request->filled('status') &&
-            in_array(
-                $request->string('status')->toString(),
-                ['tersedia', 'terisi', 'perawatan'],
-                true
-            )
-        ) {
-            $query->where(
-                'status',
-                $request->string('status')->toString()
-            );
+        if ($request->filled('status') && in_array($request->string('status')->toString(), ['tersedia', 'terisi', 'perbaikan'], true)) {
+            $query->where('status', $request->string('status')->toString());
         }
 
         if ($request->filled('search')) {
             $search = $request->string('search')->toString();
-
             $query->where(function ($sub) use ($search): void {
                 $sub->where('room_number', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhere('type', 'like', "%{$search}%");
+                    ->orWhereHas('roomType', function ($typeQuery) use ($search): void {
+                        $typeQuery->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
         $rooms = $query->get();
-
-        $roomTypes = Room::select('type')
-            ->selectRaw("COUNT(*) as rooms_count, SUM(CASE WHEN status = 'tersedia' THEN 1 ELSE 0 END) as available_rooms_count")
-            ->groupBy('type')->orderBy('type')->get();
+        $roomTypes = RoomType::withCount([
+            'rooms',
+            'rooms as available_rooms_count' => fn ($q) => $q->where('status', 'tersedia'),
+        ])->get();
 
         $publicAnnouncements = Announcement::currentlyActive()
             ->where('is_public', true)
@@ -67,7 +59,7 @@ class PublicController extends Controller
         ];
 
         return view('public.index', [
-            'pageTitle' => 'Kos Harmoni - Hunian Nyaman & Strategis',
+            'pageTitle' => 'Kos Singgahpai - Hunian Nyaman & Strategis',
             'rooms' => $rooms,
             'roomTypes' => $roomTypes,
             'publicAnnouncements' => $publicAnnouncements,
@@ -80,14 +72,16 @@ class PublicController extends Controller
      */
     public function showRoom(Room $room): View
     {
-        $otherRooms = Room::query()
+        $room->load('roomType');
+
+        $otherRooms = Room::with('roomType')
             ->where('id', '!=', $room->id)
             ->where('status', 'tersedia')
             ->take(3)
             ->get();
 
         return view('public.room-detail', [
-            'pageTitle' => 'Kamar ' . $room->room_number . ' - Kos Harmoni',
+            'pageTitle' => 'Kamar '.$room->room_number.' - Kos Singgahpai',
             'room' => $room,
             'otherRooms' => $otherRooms,
         ]);
@@ -121,43 +115,46 @@ class PublicController extends Controller
         ], $messages);
 
         $room = Room::findOrFail($validated['room_id']);
+        if ($room->status !== 'tersedia') {
+            Alert::warning('Kamar Tidak Tersedia', 'Maaf, kamar ini sedang terisi atau dalam perbaikan. Silakan pilih kamar lain.');
 
-        if ($room->status !== 'tersedia' || $room->activeTenant()->exists()) {
-            return back()->withInput()->with('error', 'Kamar sedang terisi atau dalam perawatan. Silakan pilih kamar lain.');
+            return back()->withInput();
         }
 
-        $bookingCode = 'BK-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+        $ktpOriginal = null;
+        $ktpEncrypted = null;
+        if ($request->hasFile('ktp')) {
+            $file = $request->file('ktp');
+            $ktpOriginal = $file->getClientOriginalName();
+            $ktpEncrypted = $file->hashName();
+            $file->store('ktp_files', 'local');
+        }
 
+        $bookingCode = 'BK-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
         while (Booking::where('booking_code', $bookingCode)->exists()) {
-            $bookingCode = 'BK-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+            $bookingCode = 'BK-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
         }
 
-        $files = $request->hasFile('ktp') ? KtpFiles::store($request->file('ktp')) : [];
-        try {
-            Booking::create([
-                'booking_code' => $bookingCode,
-                'room_id' => $room->id,
-                'applicant_name' => $validated['applicant_name'],
-                'email' => $validated['email'],
-                'phone' => $validated['phone'],
-                'id_card_number' => $validated['id_card_number'] ?? null,
-                'origin_address' => $validated['origin_address'] ?? null,
-                'emergency_contact' => $validated['emergency_contact'] ?? null,
-                'planned_check_in' => $validated['planned_check_in'],
-                'duration_months' => $validated['duration_months'],
-                'ktp_original_filename' => $files['ktp_original_filename'] ?? null,
-                'ktp_encrypted_filename' => $files['ktp_encrypted_filename'] ?? null,
-                'notes' => $validated['notes'] ?? null,
-                'status' => 'menunggu',
-            ]);
-        } catch (\Throwable $e) {
-            KtpFiles::removeIfUnused($files['ktp_encrypted_filename'] ?? null);
-            throw $e;
-        }
+        Booking::create([
+            'booking_code' => $bookingCode,
+            'room_id' => $room->id,
+            'applicant_name' => $validated['applicant_name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'id_card_number' => $validated['id_card_number'] ?? null,
+            'origin_address' => $validated['origin_address'] ?? null,
+            'emergency_contact' => $validated['emergency_contact'] ?? null,
+            'planned_check_in' => $validated['planned_check_in'],
+            'duration_months' => $validated['duration_months'],
+            'ktp_original_filename' => $ktpOriginal,
+            'ktp_encrypted_filename' => $ktpEncrypted,
+            'notes' => $validated['notes'] ?? null,
+            'status' => 'menunggu',
+        ]);
 
-        return redirect()->route('public.booking.check', [
-            'code' => $bookingCode,
-        ])->with('success', "Pengajuan terkirim. Simpan kode booking {$bookingCode}.");
+        Alert::success('Pengajuan Terkirim', "Kode booking Anda: {$bookingCode}. Simpan kode ini untuk memantau status konfirmasi admin.");
+
+        return redirect()->route('public.booking.check', ['code' => $bookingCode]);
     }
 
     /**
@@ -166,13 +163,11 @@ class PublicController extends Controller
     public function checkBooking(Request $request): View
     {
         $bookings = collect();
-
         $code = trim((string) $request->query('code', ''));
         $email = trim((string) $request->query('email', ''));
 
         if ($code !== '' || $email !== '') {
-            $query = Booking::with('room')
-                ->orderByDesc('created_at');
+            $query = Booking::with('room.roomType')->orderByDesc('created_at');
 
             if ($code !== '') {
                 $query->where('booking_code', $code);
@@ -186,7 +181,7 @@ class PublicController extends Controller
         }
 
         return view('public.check-booking', [
-            'pageTitle' => 'Cek Status Booking - Kos Harmoni',
+            'pageTitle' => 'Cek Status Booking - Kos Singgahpai',
             'bookings' => $bookings,
             'code' => $code,
             'email' => $email,

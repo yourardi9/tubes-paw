@@ -38,7 +38,7 @@ class PortalController extends Controller
                 ->orderByDesc('created_at')->get();
 
         return view('tenant.dashboard', [
-            'pageTitle' => 'Portal Penghuni - Kos Harmoni',
+            'pageTitle' => 'Portal Penghuni - Kos Singgahpai',
             'tenant' => $tenant,
             'announcements' => $announcements,
             'payments' => $payments,

@@ -10,7 +10,7 @@
                     Lokasi Strategis Dekat Kampus & Pusat Kota
                 </span>
                 <h1 class="display-5 fw-bold mb-3">
-                    Temukan Kamar Kos Nyaman di Kos Harmoni
+                    Temukan Kamar Kos Nyaman di Kos Singgahpai
                 </h1>
                 <p class="lead mb-4">
                     Hunian bersih, aman, Wi-Fi kencang, dan sistem
@@ -60,7 +60,7 @@
                 <div class="card h-100 shadow-sm border-0">
                     <div class="card-body">
                         <h5 class="fw-bold">{{ $type->type }}</h5>
-                        
+
                         <p class="text-muted small">{{ $type->rooms_count }} kamar</p>
                         <span class="badge bg-success">
                             {{ $type->available_rooms_count }} tersedia
@@ -119,7 +119,7 @@
         @forelse($rooms as $room)
             <div class="col-md-6 col-lg-4">
                 <div class="card h-100 shadow-sm border-0">
-                    
+
 
                     <div class="card-body">
                         <h5 class="fw-bold">

@@ -15,7 +15,7 @@ class LoginController extends Controller
     public function showLoginForm(): View
     {
         return view('auth.Login', [
-            'pageTitle' => 'Login - Kos Harmoni',
+            'pageTitle' => 'Login - Kos Singgahpai',
         ]);
     }
 
